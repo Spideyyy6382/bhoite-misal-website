@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Menu | Bhoite Misal &amp; South Indian — Patas</title>
+  <meta
+    name="description"
+    content="Digital menu for Bhoite Misal &amp; South Indian, Patas, Maharashtra. Browse Dosa, Idli &amp; Medu Vada, Uttappa, Maharashtrian Specials, Indian Snacks, and Beverages."
+  />
+  <meta name="theme-color" content="#72180F" />
+  <link rel="icon" type="image/png" href="assets/logo-transparent.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="qr-menu-page">
+  <a class="skip-link" href="#main-content">Skip to menu</a>
+
+  <!-- Minimal Brand Header (Menu-Only View) -->
+  <header class="site-header site-header--compact">
+    <div class="container header-inner header-inner--compact">
+      <div class="brand-lockup">
+        <img
+          src="assets/logo-transparent.png"
+          alt="Bhoite Misal &amp; South Indian Logo"
+          class="brand-logo"
+          width="60"
+          height="60"
+        />
+        <div class="brand-text">
+          <span class="brand-name">Bhoite Misal &amp; South Indian</span>
+          <span class="brand-location">Patas, Maharashtra</span>
+        </div>
+      </div>
+
+      <span class="qr-menu-pill" lang="mr">डिजिटल मेनू</span>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="menu-section section-pad menu-section--solo" id="menu" aria-labelledby="menu-heading">
+      <div class="container">
+        <div class="menu-header-wrap">
+          <div class="section-header centered">
+            <span class="eyebrow">Bhoite Misal &amp; South Indian</span>
+            <h1 id="menu-heading" class="section-title">Our Digital Menu</h1>
+            <p class="section-subtitle">
+              Freshly prepared South Indian &amp; Maharashtrian favourites · Prices in Indian Rupees (₹).
+            </p>
+          </div>
+
+          <div class="menu-board-note">
+            <span lang="mr">ऑर्डर दिल्यानंतर १० ते १५ मि. वेळ लागेल.</span>
+            <span class="divider-dot" aria-hidden="true">·</span>
+            <span>Freshly prepared in 10–15 minutes</span>
+          </div>
+        </div>
+
+        <!-- Category Filters & Search -->
+        <div class="menu-controls" role="region" aria-label="Menu filters and search">
+          <div class="category-tabs-wrap">
+            <div class="category-tabs" role="tablist" aria-label="Menu categories">
+              <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-category="all">
+                All Items <span class="tab-count">29</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-category="dosa">
+                Dosa <span class="tab-count">6</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-category="idli-vada">
+                Idli &amp; Medu Vada <span class="tab-count">3</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-category="uttappa">
+                Uttappa <span class="tab-count">4</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-category="maharashtrian">
+                Maharashtrian Specials <span class="tab-count">5</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-category="snacks">
+                Indian Snacks <span class="tab-count">7</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-category="beverages">
+                Beverages <span class="tab-count">4</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-search-box">
+            <label for="menu-search-input" class="sr-only">Search dishes by English or Marathi name</label>
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              id="menu-search-input"
+              class="menu-search-input"
+              placeholder="Search (Misal, Dosa, पोहे)..."
+              autocomplete="off"
+            />
+            <button type="button" id="menu-search-clear" class="search-clear-btn" aria-label="Clear search" hidden>
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-status-bar">
+          <p id="menu-results-status" class="menu-results-status" aria-live="polite">
+            Showing all 29 dishes
+          </p>
+        </div>
+
+        <!-- Menu Container populated by JS -->
+        <div id="menu-catalog" class="menu-catalog"></div>
+
+        <!-- Empty Search State -->
+        <div id="menu-empty-state" class="menu-empty-state" hidden>
+          <h3>No dishes matched your search</h3>
+          <p>Try searching for Misal, Dosa, Idli, Uttappa, Pohe, or Tea, or reset your filter.</p>
+          <button type="button" id="reset-menu-filters" class="btn btn-primary">Show Full Menu</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--compact">
+    <div class="container footer-bottom">
+      <p>&copy; <span id="current-year">2026</span> Bhoite Misal &amp; South Indian · Patas, Maharashtra</p>
+      <p class="footer-note" lang="mr">चविष्ट जेवण, मनभर समाधान!</p>
+    </div>
+  </footer>
+
+  <script src="js/menu-data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

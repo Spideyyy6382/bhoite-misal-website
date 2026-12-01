@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Menu Standee (A5 Print) | Bhoite Misal &amp; South Indian</title>
+  <meta
+    name="description"
+    content="Printable A5 QR Code standee for Bhoite Misal &amp; South Indian digital menu, Patas, Maharashtra."
+  />
+  <link rel="icon" type="image/png" href="assets/logo-transparent.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&family=Playfair+Display:wght@700&family=Tiro+Devanagari+Marathi&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="qr-standee-body">
+  <!-- On-screen Configuration Bar (automatically hidden when printing A5) -->
+  <aside class="qr-controls" aria-label="QR Code Standee Controls">
+    <div class="container qr-controls-inner">
+      <div class="qr-controls-copy">
+        <strong>A5 Print-Ready QR Standee</strong>
+        <span>Enter your live deployed website URL (not <code>localhost</code>) to generate your permanent menu QR code.</span>
+      </div>
+
+      <form id="qr-url-form" class="qr-url-form" novalidate>
+        <label for="qr-url-input" class="sr-only">Deployed Menu URL</label>
+        <input
+          type="url"
+          id="qr-url-input"
+          class="qr-url-input"
+          placeholder="https://your-deployed-domain.com/menu.html"
+          autocomplete="url"
+        />
+        <button type="submit" class="btn btn-primary">Generate QR</button>
+        <button type="button" id="qr-download-btn" class="btn btn-outline-dark" disabled>Download SVG</button>
+        <button type="button" id="qr-print-btn" class="btn btn-saffron" disabled>Print A5 Card</button>
+      </form>
+
+      <p id="qr-url-feedback" class="qr-url-feedback" aria-live="polite"></p>
+    </div>
+  </aside>
+
+  <!-- Printable A5 Standee (148mm × 210mm) -->
+  <main class="qr-stage">
+    <article class="a5-standee" aria-label="Bhoite Misal & South Indian QR Menu Standee">
+      <div class="a5-top-band" aria-hidden="true"></div>
+
+      <div class="a5-frame">
+        <header class="a5-header">
+          <img
+            src="assets/logo-transparent.png"
+            alt="Bhoite Misal &amp; South Indian Logo"
+            class="a5-logo"
+          />
+          <p class="a5-brand-en">Bhoite Misal &amp; South Indian</p>
+          <p class="a5-location">Patas, Maharashtra</p>
+        </header>
+
+        <div class="a5-callouts">
+          <h1 class="a5-heading">SCAN TO VIEW OUR MENU</h1>
+          <p class="a5-marathi" lang="mr">आमचा मेनू पाहण्यासाठी QR कोड स्कॅन करा!</p>
+        </div>
+
+        <div class="a5-qr-pedestal">
+          <div class="a5-qr-box" id="qr-svg-mount">
+            <div class="a5-qr-pending">
+              <p class="a5-qr-pending-title">Awaiting Deployed URL</p>
+              <p class="a5-qr-pending-sub">
+                Enter your live public <code>https://</code> website URL above so the permanent QR code never points to <code>localhost</code>.
+              </p>
+            </div>
+          </div>
+          <p class="a5-qr-url-caption" id="qr-url-caption" hidden></p>
+        </div>
+
+        <footer class="a5-footer">
+          <div class="a5-footer-rule" aria-hidden="true"></div>
+          <p class="a5-tagline-mr" lang="mr">चव अशी की, प्रत्येक घासात प्रेमाची जाणीव!</p>
+          <p class="a5-scan-hint">Open phone camera &amp; point at the QR code · No app required</p>
+        </footer>
+      </div>
+
+      <div class="a5-bottom-band" aria-hidden="true"></div>
+    </article>
+  </main>
+
+  <script src="js/qr.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const form = document.getElementById('qr-url-form');
+      const input = document.getElementById('qr-url-input');
+      const feedback = document.getElementById('qr-url-feedback');
+      const mount = document.getElementById('qr-svg-mount');
+      const urlCaption = document.getElementById('qr-url-caption');
+      const downloadBtn = document.getElementById('qr-download-btn');
+      const printBtn = document.getElementById('qr-print-btn');
+
+      let currentSvg = '';
+
+      function isLocalHostOrPrivate(hostname) {
+        const h = hostname.toLowerCase();
+        return (
+          h === 'localhost' ||
+          h === '127.0.0.1' ||
+          h === '0.0.0.0' ||
+          h === '[::1]' ||
+          h === '::1' ||
+          h.endsWith('.local')
+        );
+      }
+
+      function validateDeployedUrl(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) {
+          return { ok: false, error: 'Please enter your live deployed URL (e.g. https://your-site.netlify.app/menu.html).' };
+        }
+        let parsed;
+        try {
+          parsed = new URL(trimmed);
+        } catch {
+          return { ok: false, error: 'Please enter a valid URL starting with https://.' };
+        }
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          return { ok: false, error: 'URL must use https:// (or http:// on a public domain).' };
+        }
+        if (isLocalHostOrPrivate(parsed.hostname)) {
+          return {
+            ok: false,
+            error: 'Localhost / local development URLs cannot be used for the permanent QR code. Please deploy first and paste your public URL.'
+          };
+        }
+        return { ok: true, url: parsed.toString() };
+      }
+
+      function renderQR(url) {
+        try {
+          currentSvg = window.BhoiteQR.toSVGString(url, {
+            quietZone: 4,
+            darkColor: '#252321',
+            lightColor: '#FFFFFF'
+          });
+          mount.innerHTML = currentSvg;
+          urlCaption.textContent = url;
+          urlCaption.hidden = false;
+          downloadBtn.disabled = false;
+          printBtn.disabled = false;
+          feedback.textContent = 'Permanent QR code generated for ' + url;
+          feedback.className = 'qr-url-feedback is-ok';
+        } catch (err) {
+          feedback.textContent = err.message || 'Unable to generate QR code.';
+          feedback.className = 'qr-url-feedback is-error';
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const check = validateDeployedUrl(input.value);
+        if (!check.ok) {
+          feedback.textContent = check.error;
+          feedback.className = 'qr-url-feedback is-error';
+          downloadBtn.disabled = true;
+          printBtn.disabled = true;
+          return;
+        }
+        renderQR(check.url);
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (!currentSvg) return;
+        const blob = new Blob([currentSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'bhoite-misal-menu-qr.svg';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Auto-populate ONLY if already hosted on a live non-local domain
+      if (
+        window.location.protocol.startsWith('http') &&
+        !isLocalHostOrPrivate(window.location.hostname)
+      ) {
+        const liveMenuUrl = new URL('menu.html', window.location.href).toString();
+        input.value = liveMenuUrl;
+        renderQR(liveMenuUrl);
+      }
+    })();
+  </script>
+</body>
+</html>
