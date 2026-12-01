@@ -285,21 +285,22 @@
 
     function applyFormat(mat, mask) {
       const fmt = bchFormat(0b00, mask); // ECC Level M = 00
-      for (let i = 0; i < 6; i++) {
-        const b = (fmt >>> i) & 1;
+      // ISO/IEC 18004 Section 7.9: bit 14 (MSB) -> (8,0) & (size-1,8), bit 0 (LSB) -> (0,8) & (8,size-1)
+      for (let i = 0; i <= 5; i++) {
+        const b = (fmt >>> (14 - i)) & 1;
         mat[8][i] = b;
         mat[size - 1 - i][8] = b;
       }
-      mat[8][7] = (fmt >>> 6) & 1;
-      mat[size - 7][8] = (fmt >>> 6) & 1;
+      mat[8][7] = (fmt >>> 8) & 1;
+      mat[size - 7][8] = (fmt >>> 8) & 1;
       mat[8][8] = (fmt >>> 7) & 1;
       mat[8][size - 8] = (fmt >>> 7) & 1;
-      mat[7][8] = (fmt >>> 8) & 1;
-      mat[8][size - 7] = (fmt >>> 8) & 1;
-      for (let i = 9; i < 15; i++) {
-        const b = (fmt >>> i) & 1;
-        mat[14 - i][8] = b;
-        mat[8][size - 15 + i] = b;
+      mat[7][8] = (fmt >>> 6) & 1;
+      mat[8][size - 7] = (fmt >>> 6) & 1;
+      for (let i = 0; i <= 5; i++) {
+        const b = (fmt >>> (5 - i)) & 1;
+        mat[5 - i][8] = b;
+        mat[8][size - 6 + i] = b;
       }
     }
 
@@ -381,9 +382,15 @@
     const total = n + opts.quietZone * 2;
     let paths = '';
     for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
+      let c = 0;
+      while (c < n) {
         if (matrix[r][c]) {
-          paths += `M${c + opts.quietZone},${r + opts.quietZone}h1v1h-1z`;
+          const start = c;
+          while (c < n && matrix[r][c]) c++;
+          const len = c - start;
+          paths += `M${start + opts.quietZone},${r + opts.quietZone}h${len}v1h-${len}z`;
+        } else {
+          c++;
         }
       }
     }
